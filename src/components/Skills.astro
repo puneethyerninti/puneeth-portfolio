@@ -1,47 +1,119 @@
 ---
-import { CenterTitle, SkillTitle, SkillGrid } from "./UI";
+import { Image } from "astro:assets";
+import { FoldText } from "./Preact";
 import {
-    FrontendStack,
-    BackendStack,
-    ProgrammingStack,
-    ToolsStack,
+	LanguagesStack,
+	BackendStack,
+	DatabaseAIStack,
+	FrontendToolsStack,
 } from "../utils/SkillStack";
+
+const groups = [
+	{ key: "languages", title: "Languages & Core CS", subtitle: "Foundations & Algorithms", items: LanguagesStack },
+	{ key: "backend", title: "Backend & Real-Time", subtitle: "APIs, Queues & Sockets", items: BackendStack },
+	{ key: "ai-db", title: "Databases & AI", subtitle: "Vectors, Embeddings & SQL", items: DatabaseAIStack },
+	{ key: "frontend-cloud", title: "Frontend, 3D & Systems", subtitle: "WebGL, Native & Cloud", items: FrontendToolsStack },
+];
 ---
 
-<section id="skills" class="w-full min-h-screen px-6 py-4 pt-14 bg-background">
-    <CenterTitle title="Tech Stack" color="primary" />
+<section
+	id="skills"
+	class="py-16 sm:py-24 px-6 border-t border-[var(--hairline)]"
+>
+	<div class="mx-auto max-w-6xl space-y-12">
+		<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+			<div>
+				<p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+					03 / Technical Stack
+				</p>
+				<h2 aria-label="Tools and Technologies" class="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] mt-2">
+					<FoldText client:visible text="Tools & Technologies" splitBy="word" trigger="scroll" duration={0.55} stagger={0.04} fontSize="inherit" fontWeight={600} />
+				</h2>
+			</div>
 
-    <div
-        class="Fade_Up flex justify-center items-start flex-col lg:flex-row gap-2"
-    >
-        <div
-            class="Fade_Up flex_center flex-col gap-4 py-4 xs:p-4 w-full h-full"
-        >
-            <SkillTitle title="Front-End" color="primary" />
-            <SkillGrid stack={FrontendStack} />
-        </div>
+			<div
+				data-glide-group
+				class="relative inline-flex flex-wrap items-center gap-1 rounded-[4px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-1 font-mono text-xs"
+				role="group"
+				aria-label="Filter Technical Stack"
+			>
+				<div class="glide-pill" data-glide-pill aria-hidden="true"></div>
+				{[
+					{ id: "all", label: "All" },
+					{ id: "languages", label: "Languages" },
+					{ id: "backend", label: "Backend" },
+					{ id: "ai-db", label: "AI & Data" },
+					{ id: "frontend-cloud", label: "3D & Native" },
+				].map((tab, i) => (
+					<button
+						type="button"
+						data-skill-tab={tab.id}
+						data-glide-item
+						aria-pressed={i === 0 ? "true" : "false"}
+						class={`relative z-10 px-3 py-1.5 rounded-[3px] transition-colors duration-150 cursor-pointer active:scale-[0.98] ${
+							i === 0
+								? "active text-[var(--ink-primary)] font-semibold"
+								: "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+						}`}
+					>
+						{tab.label}
+					</button>
+				))}
+			</div>
+		</div>
 
-        <div
-            class="Fade_Up flex_center flex-col gap-4 py-4 xs:p-4 w-full h-full"
-        >
-            <SkillTitle title="Back-End" color="primary" />
-            <SkillGrid stack={BackendStack} />
-        </div>
-    </div>
+		<!-- Open Editorial Capability Rows (Zero Boxed Grid Clutter, Zero Stock Icons) -->
+		<div class="divide-y divide-[var(--hairline)] border-t border-b border-[var(--hairline)]">
+			{groups.map((group) => (
+				<div
+					data-skill-panel={group.key}
+					class="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start"
+				>
+					<div class="lg:col-span-4 space-y-1">
+						<h3 class="font-display text-xl font-semibold text-[var(--ink-primary)]">
+							{group.title}
+						</h3>
+						<p class="font-mono text-xs text-[var(--ink-muted)]">
+							{group.subtitle}
+						</p>
+					</div>
 
-    <div class="flex justify-center items-start flex-col lg:flex-row gap-2">
-        <div
-            class="Fade_Up flex_center flex-col gap-4 py-4 xs:p-4 w-full h-full"
-        >
-            <SkillTitle title="Programming" color="primary" />
-            <SkillGrid stack={ProgrammingStack} />
-        </div>
-
-        <div
-            class="Fade_Up flex_center flex-col gap-4 py-4 xs:p-4 w-full h-full"
-        >
-            <SkillTitle title="Tech & Tools" color="primary" />
-            <SkillGrid stack={ToolsStack} />
-        </div>
-    </div>
+					<div class="skill-list lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+						{group.items.map((item) => (
+							<a
+								href={item.link}
+								target="_blank"
+								rel="noreferrer"
+								class="skill-token flex items-center justify-between gap-2 group py-1"
+							>
+								<span class="flex items-center gap-3 min-w-0">
+									<Image
+										src={item.icon}
+										alt={item.name}
+										width={18}
+										height={18}
+										class={`w-[18px] h-[18px] object-contain shrink-0 ${item.mono ? "theme-mono-icon" : ""}`}
+									/>
+									<span class="min-w-0">
+										<span class="block text-sm font-medium text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
+											{item.name}
+										</span>
+										<span class="block font-mono text-[11px] text-[var(--ink-muted)] truncate">
+											{item.tag}
+										</span>
+									</span>
+								</span>
+								<span
+									aria-hidden="true"
+									class="font-mono text-[11px] shrink-0 text-[var(--ink-muted)] opacity-0 group-hover:opacity-100 group-hover:text-[var(--accent)] transition-opacity"
+								>
+									↗
+								</span>
+							</a>
+						))}
+					</div>
+				</div>
+			))}
+		</div>
+	</div>
 </section>

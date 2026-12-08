@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 480" fill="none">
+  <defs>
+    <radialGradient id="gMom" cx="50%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#3b82f6" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#080a0f" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="gFrameMom" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#17141e" />
+      <stop offset="100%" stop-color="#080a0f" />
+    </linearGradient>
+  </defs>
+  <rect width="440" height="480" fill="url(#gFrameMom)" />
+  <rect width="440" height="480" fill="url(#gMom)" />
+  <text x="32" y="48" fill="#fbbf24" font-family="monospace" font-size="13" letter-spacing="2">06 / PRODUCTION · ASYNC API</text>
+  <g transform="translate(56 126)" font-family="monospace" font-size="12">
+    <rect x="0" y="0" width="328" height="180" rx="12" fill="rgba(15,23,42,0.62)" stroke="rgba(255,255,255,0.12)" />
+    <text x="20" y="34" fill="#fbbf24">BOOK   Slot Scheduling &amp; State</text>
+    <text x="20" y="68" fill="#cbd5e1">SYNC   Site Visits &amp; Service Queue</text>
+    <text x="20" y="102" fill="#cbd5e1">ASYNC  Non-blocking Worker Hooks</text>
+    <text x="20" y="136" fill="#4ade80">PERF   Compound Index Queries</text>
+  </g>
+  <text x="32" y="388" fill="#f4f4f5" font-family="system-ui, sans-serif" font-size="30" font-weight="700">Momentra</text>
+  <text x="32" y="418" fill="#a1a1aa" font-family="system-ui, sans-serif" font-size="15">Booking &amp; Service Operations Backend</text>
+  <text x="32" y="448" fill="#71717a" font-family="monospace" font-size="12">FastAPI · MongoDB · Firebase Auth · REST</text>
+</svg>

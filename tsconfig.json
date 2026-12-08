@@ -3,5 +3,6 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "extends": "astro/tsconfigs/strict"
+  "extends": "astro/tsconfigs/strict",
+  "exclude": ["references", "dist"]
 }

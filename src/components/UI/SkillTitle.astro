@@ -3,10 +3,10 @@ type Props = {
     title: string;
     color?: "primary" | "secondary";
 };
-const { title, color }: Props = Astro.props;
+const { title, color = "primary" }: Props = Astro.props;
 ---
 
-<div class={`Fade_Up Title-Tag relative flex_center ${color}`}>
-    <p class="text-[1.6em]">{title}</p>
-    <span class="text-[1.5em]">{"()"}</span>
+<div class={`Title-Tag relative flex items-center gap-2 ${color}`}>
+    <p class="text-xl font-bold text-[var(--text-primary)]">{title}</p>
+    <span class="text-[var(--accent-text)] font-mono text-sm">{"()"}</span>
 </div>

@@ -1,3 +1,4 @@
+export { default as BrandMark } from "./BrandMark.astro"
 export { default as Header } from "./Header.astro"
 export { default as MobileHeader } from "./MobileHeader.astro"
 export { default as SectionTitle } from "./SectionTitle.astro"

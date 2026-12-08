@@ -1,86 +1,64 @@
 ---
-import { Download } from "lucide-preact";
-// import ThemeButton from "./ThemeButton.astro";
+import BrandMark from "./BrandMark.astro";
+import ThemeButton from "./ThemeButton.astro";
+
+const navItems = [
+	{ href: "#projects", label: "Work" },
+	{ href: "#experience", label: "Experience" },
+	{ href: "#skills", label: "Stack" },
+	{ href: "#education", label: "Education" },
+	{ href: "#contact", label: "Contact" },
+];
 ---
 
-<header id="header" class="hidden lg:block sticky top-0 z-50">
-    <div
-        class="flex justify-between items-center w-full px-6 py-2 bg-headerGradient backdrop-blur-[2px]"
-    >
-        <a href="#home" class="Fade_Down font-satisfy font-bold text-[2em]">
-            <span class="gradientText w-fit">Portfolio.</span>
-        </a>
+<header id="header" class="hidden lg:block sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--bg-header)] transition-colors">
+	<div class="mx-auto flex max-w-6xl items-center justify-between px-6 h-16">
+		<a href="#Hero" class="flex items-center gap-3 group shrink-0">
+			<BrandMark size={26} uid="desktop" />
+			<span class="text-sm font-display font-semibold tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
+				Yerninti Puneeth
+			</span>
+		</a>
 
-        <nav class="Header_Nav flex gap-6">
-            <a class="Fade_Down" href="#about">ABOUT</a>
-            <a class="Fade_Down" href="#skills">SKILLS</a>
-            <a class="Fade_Down" href="#projects">PROJECTS</a>
-            <a class="Fade_Down" href="#contact">CONTACT</a>
-        </nav>
+		<nav
+			data-glide-group
+			class="Header_Nav relative flex items-center gap-1 text-[13px] font-medium"
+			aria-label="Primary Navigation"
+		>
+			<div class="glide-pill" data-glide-pill aria-hidden="true"></div>
+			{navItems.map((item) => (
+				<a
+					href={item.href}
+					data-glide-item
+					class="relative z-10 px-3 py-1.5 rounded-[3px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors [&.active]:text-[var(--ink-primary)]"
+				>
+					{item.label}
+				</a>
+			))}
+		</nav>
 
-        <div class="flex_center gap-4">
-            <!-- <ThemeButton className="Fade_Down" /> -->
+		<div class="flex items-center gap-3 shrink-0">
+			<button
+				type="button"
+				data-open-command
+				title="Command Palette (Ctrl+K)"
+				class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] border border-[var(--hairline)] bg-[var(--bg-surface)] hover:border-[var(--hairline-strong)] font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
+			>
+				<span>⌘K</span>
+			</button>
 
-            <a
-                class="Fade_Down Header_ActionBtn"
-                href="/Puneeth_Resume.pdf"
-                target="_blank"
-            >
-                <div class="flex_center gap-2">
-                    <p>Resume</p>
-                    <Download size={18} />
-                </div>
-            </a>
-        </div>
-    </div>
+			<ThemeButton />
+
+			<a
+				href="/Puneeth_Resume.pdf"
+				target="_blank"
+				download="Puneeth_Resume.pdf"
+				title="Download Main Resume"
+				class="primary-cta !py-1.5 !px-3.5 !text-xs"
+			>
+				<span>Resume</span>
+				<span aria-hidden="true" class="font-mono text-[11px]">↓</span>
+			</a>
+		</div>
+	</div>
 </header>
-
-<script is:inline type="module">
-    const headerElement = document.getElementById("header");
-    const sectionsList = {
-        "#home": document.getElementById("home"),
-        "#about": document.getElementById("about"),
-        "#skills": document.getElementById("skills"),
-        "#projects": document.getElementById("projects"),
-        "#contact": document.getElementById("contact"),
-    };
-
-    // Set Active class on section scroll
-    const handleScroll = () => {
-        for (const [linkHref, section] of Object.entries(sectionsList)) {
-            if (!section) return;
-
-            const rect = section.getBoundingClientRect();
-            const link = document.querySelector(
-                `#header a[href="${linkHref}"]`,
-            );
-
-            if (
-                link &&
-                headerElement &&
-                rect.top <= headerElement.offsetHeight &&
-                rect.bottom >= headerElement.offsetHeight
-            ) {
-                link?.classList.add("active");
-            } else {
-                link?.classList.remove("active");
-            }
-        }
-    };
-
-    function throttle(func, limit) {
-        let throttling = false;
-        return function () {
-            if (!throttling) {
-                func.apply(this, arguments);
-                throttling = true;
-                setTimeout(() => {
-                    throttling = false;
-                }, limit);
-            }
-        };
-    }
-
-    window.addEventListener("scroll", throttle(handleScroll, 100));
-    handleScroll(); // Initial call
-</script>

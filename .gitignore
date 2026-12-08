@@ -1,7 +1,7 @@
 # build output
 dist/
 .netlify
-
+references/
 # generated types
 .astro/
 
@@ -21,3 +21,8 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# local editor / python environment
+.history/
+.venv/
+extract_resume.py

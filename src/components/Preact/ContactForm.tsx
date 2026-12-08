@@ -1,5 +1,6 @@
-import { useState, useRef } from 'preact/hooks'
+import { useEffect, useState, useRef } from 'preact/hooks'
 import emailjs from "@emailjs/browser"
+import SpecularButton from "./SpecularButton"
 
 type StatusType = {
     status: boolean,
@@ -13,15 +14,24 @@ const ContactForm = () => {
     const NameRef = useRef<HTMLInputElement>(null)
     const EmailRef = useRef<HTMLInputElement>(null)
     const MessageRef = useRef<HTMLTextAreaElement>(null)
+    const statusTimerRef = useRef<number | null>(null)
+
+    useEffect(() => {
+        return () => {
+            if (statusTimerRef.current !== null) {
+                window.clearTimeout(statusTimerRef.current)
+            }
+        }
+    }, [])
 
     const HandleFormSubmit = async (e: SubmitEvent) => {
         e.preventDefault();
 
         if (!NameRef.current || !EmailRef.current || !MessageRef.current) return
 
-        const name = NameRef?.current?.value as string;
-        const email = EmailRef?.current?.value as string;
-        const message = MessageRef?.current?.value as string;
+        const name = NameRef.current.value;
+        const email = EmailRef.current.value;
+        const message = MessageRef.current.value;
 
         const templateParams = {
             from_name: name,
@@ -30,106 +40,129 @@ const ContactForm = () => {
         }
 
         try {
-
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
             if (!emailRegex.test(email)) {
-                throw new Error('🙄 Invalid Email ID!')
+                throw new Error('Please enter a valid email address')
+            }
+
+            const serviceId = import.meta.env.PUBLIC_EMAILJS_SERVICE_ID;
+            const templateId = import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID;
+            const publicKey = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY;
+
+            if (!serviceId || !templateId || !publicKey) {
+                const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+                const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+                window.location.href = `mailto:puneethyerninti@gmail.com?subject=${subject}&body=${body}`;
+                setMailStatus({ status: true, message: "Opening your email client to send the message." });
+                return;
             }
 
             setisLoading(true)
             const mailRes = await emailjs.send(
-                import.meta.env.PUBLIC_EMAILJS_SERVICE_ID,
-                import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID,
+                serviceId,
+                templateId,
                 templateParams,
-                import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY
+                publicKey
             );
 
             if (mailRes.status !== 200) {
-                throw new Error("😵 Message not Sent")
+                throw new Error("Message could not be sent. Please try again.")
             }
 
-            setMailStatus({ status: true, message: "👍 Message Sent!" })
-            setisLoading(false)
+            setMailStatus({ status: true, message: "Thank you, your message has been sent." })
 
             NameRef.current.value = ""
             EmailRef.current.value = ""
             MessageRef.current.value = ""
-        } catch (error: { message: string } | any) {
-            setMailStatus({ status: false, message: error.message })
+        } catch (error: any) {
+            setMailStatus({ status: false, message: error.message || "Failed to send message" })
         } finally {
-            setTimeout(() => {
+            setisLoading(false)
+            if (statusTimerRef.current !== null) {
+                window.clearTimeout(statusTimerRef.current)
+            }
+            statusTimerRef.current = window.setTimeout(() => {
                 setMailStatus({ status: false, message: "" })
-            }, 3000);
+                statusTimerRef.current = null
+            }, 5000);
         }
     }
 
     return (
-        <form onSubmit={HandleFormSubmit} className="Fade_Up bg-LinkBtnGradient rounded-md w-full lg:max-w-[650px] px-4 py-2 outline outline-1 outline-white/20 flex_center flex-col">
-            <label
-                htmlFor="name"
-                className="noCustomCursor w-full h-fit flex justify-center items-start flex-col px-1 py-2"
-            >
-                Name
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Enter your Name"
-                    className="w-full p-2 mt-1 rounded-md border-none outline-none bg-background text-foreground"
-                    autoComplete='name'
-                    required
-                    ref={NameRef} />
-            </label>
-            <label
-                htmlFor="email"
-                className="noCustomCursor w-full h-fit flex justify-center items-start flex-col px-1 py-2"
-            >
-                Email
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="example@gmail.com"
-                    className="w-full p-2 mt-1 rounded-md border-none outline-none bg-background text-foreground"
-                    autoComplete='email'
-                    required
-                    ref={EmailRef} />
-            </label>
-            <label
-                htmlFor="message"
-                className="noCustomCursor w-full h-fit flex justify-center items-start flex-col px-1 py-2"
-            >
-                Message
+        <form onSubmit={HandleFormSubmit} class="flex w-full flex-col gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="flex flex-col gap-1">
+                    <label
+                        htmlFor="name"
+                        class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]"
+                    >
+                        01 / Name
+                    </label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Your name"
+                        class="editorial-input"
+                        autoComplete='name'
+                        required
+                        ref={NameRef}
+                    />
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label
+                        htmlFor="email"
+                        class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]"
+                    >
+                        02 / Email
+                    </label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@domain.com"
+                        class="editorial-input"
+                        autoComplete='email'
+                        required
+                        ref={EmailRef}
+                    />
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <label
+                    htmlFor="message"
+                    class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]"
+                >
+                    03 / Message
+                </label>
                 <textarea
-                    rows={5}
+                    rows={4}
                     id="message"
                     name="message"
-                    placeholder="Enter your Message"
-                    className="w-full p-2 mt-1 rounded-md border-none outline-none bg-background text-foreground resize-none"
-                    ref={MessageRef} />
-            </label>
+                    placeholder="Tell me about the role, project, or collaboration..."
+                    class="editorial-input resize-none"
+                    required
+                    ref={MessageRef}
+                />
+            </div>
 
-            <div className="w-full flex justify-start items-center gap-4">
-                <button
-                    className="flex_center gap-4 border-none bg-background text-foreground outline outline-1 outline-white/20 my-1 mx-2 py-2 px-6 lg:px-20 rounded-md"
+            <div class="pt-2 flex flex-wrap items-center gap-5">
+                <SpecularButton
+                    themeVariant="primary"
                     type="submit"
                     disabled={isLoading}
                 >
-                    {
-                        isLoading ? (
-                            <>
-                                <span>Sending</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="lucide lucide-loader-2 animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
-                            </>
-                        ) : (
-                            <>
-                                <span>Submit</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send-horizontal"><path d="m3 3 3 9-3 9 19-9Z" /><path d="M6 12h16" /></svg>
-                            </>
-                        )
-                    }
-                </button>
-                <span>{mailStatus.message}</span>
+                    <span>{isLoading ? "Sending..." : "Send Message"}</span>
+                    <span>→</span>
+                </SpecularButton>
+
+                {mailStatus.message && (
+                    <span class={`font-mono text-xs ${mailStatus.status ? 'text-[var(--accent-emerald)]' : 'text-rose-400'}`}>
+                        {mailStatus.message}
+                    </span>
+                )}
             </div>
         </form>
     )

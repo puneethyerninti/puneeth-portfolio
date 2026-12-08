@@ -2,11 +2,11 @@
   "name": "portfolio",
   "type": "module",
   "version": "1.5.0",
-  "homepage": "https://github.com/ChiragChrg/portfolio",
+  "homepage": "https://puneeth.netlify.app/",
   "author": {
-    "name": "ChiragChrg",
-    "email": "chiruchirag2001@gmail.com",
-    "url": "https://chiragchrg.netlify.app/"
+    "name": "Puneeth Yerninti",
+    "email": "puneethyerninti@gmail.com",
+    "url": "https://puneeth.netlify.app/"
   },
   "scripts": {
     "dev": "astro dev --host",
@@ -23,6 +23,7 @@
     "@astrojs/tailwind": "^6.0.2",
     "@emailjs/browser": "^4.4.1",
     "@studio-freight/lenis": "^1.0.42",
+    "@types/three": "^0.187.0",
     "astro": "^5.14.1",
     "astro-compress": "^2.3.7",
     "astro-font": "^1.0.0",
@@ -31,6 +32,7 @@
     "lucide-preact": "^0.486.0",
     "preact": "^10.26.4",
     "tailwindcss": "^3.4.13",
+    "three": "^0.187.0",
     "typescript": "^5.8.2"
   }
 }

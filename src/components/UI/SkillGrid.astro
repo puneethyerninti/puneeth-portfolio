@@ -1,37 +1,47 @@
 ---
 import { Image } from "astro:assets";
+import type { SkillItem } from "../../utils/SkillStack";
 
 type Props = {
-    stack: {
-        name: string;
-        icon: ImageMetadata;
-        link: string;
-    }[];
+    stack: SkillItem[];
 };
 
-const { stack }: Props = Astro.props;
+const { stack } = Astro.props;
 ---
 
-<div class="Fade_Up grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-    {
-        stack.map((obj) => (
-            <a
-                href={obj.link}
-                title={obj.name}
-                class="Fade_Stagger flex_center flex-col gap-2 min-w-24 aspect-square rounded-lg bg-skillGradient"
-                target="_blank"
-                rel="noreferrer"
-            >
-                <div class="flex_center min-h-[35px] aspect-square">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    {stack.map((item) => (
+        <a
+            href={item.link}
+            title={item.name}
+            target="_blank"
+            rel="noreferrer"
+            class="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] hover:border-[var(--border-hover)] transition-all duration-150 group"
+        >
+            <div class="h-9 w-9 shrink-0 rounded-lg bg-[var(--bg-page)] border border-[var(--border-subtle)] flex items-center justify-center p-1.5">
+                {item.icon ? (
                     <Image
-                        src={obj.icon}
-                        alt={obj.name.replaceAll(" ", "_") + "_Icon"}
-                        width={35}
-                        height={35}
+                        src={item.icon}
+                        alt={item.name}
+                        width={22}
+                        height={22}
+                        class={`w-5 h-5 object-contain ${item.mono ? "theme-mono-icon" : ""}`}
                     />
-                </div>
-                <span class="text-[0.9em]">{obj.name}</span>
-            </a>
-        ))
-    }
+                ) : (
+                    <span class="text-[11px] font-mono font-semibold text-[var(--accent-text)]">
+                        {item.name.slice(0, 2).toUpperCase()}
+                    </span>
+                )}
+            </div>
+
+            <div class="min-w-0 flex-1">
+                <p class="text-[13px] font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors truncate">
+                    {item.name}
+                </p>
+                <p class="text-[11px] text-[var(--text-muted)] truncate font-mono">
+                    {item.tag}
+                </p>
+            </div>
+        </a>
+    ))}
 </div>

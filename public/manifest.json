@@ -1,48 +1,26 @@
 {
-    "short_name": "ChiragChrg",
-    "name": "ChiragChrg | Portfolio",
+    "short_name": "Yerninti Puneeth",
+    "name": "Yerninti Puneeth | Portfolio",
     "icons": [
         {
-            "src": "./Icons/144.png",
-            "sizes": "144x144",
-            "type": "image/png",
-            "purpose": "maskable"
-        },
-        {
-            "src": "./Icons/192.png",
-            "sizes": "192x192",
-            "type": "image/png",
+            "src": "/favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
             "purpose": "any"
-        },
-        {
-            "src": "./Icons/384.png",
-            "sizes": "384x384",
-            "type": "image/png"
-        },
-        {
-            "src": "./Icons/512.png",
-            "sizes": "512x512",
-            "type": "image/png"
         }
     ],
-    "start_url": ".",
+    "start_url": "/",
     "id": "/",
     "display": "standalone",
-    "theme_color": "#000",
-    "background_color": "#000",
-    "description": "Welcome to ChiragChrg's portfolio website, your gateway to the dynamic world of full stack web development. Immerse yourself in the digital realm where my expertise in coding and design converges to create extraordinary online experiences.",
+    "theme_color": "#0c0c0b",
+    "background_color": "#0c0c0b",
+    "description": "Portfolio of Yerninti Puneeth — Full-Stack Developer & Backend Engineer specializing in FastAPI, Node.js, TypeScript, React, RAG AI systems, and Three.js.",
     "dir": "ltr",
     "lang": "en",
-    "orientation": "portrait",
-    "display_override": [
-        "standalone",
-        "fullscreen",
-        "window-controls-overlay"
-    ],
     "categories": [
-        "productivity",
-        "education",
-        "social"
+        "portfolio",
+        "software",
+        "engineering"
     ],
     "prefer_related_applications": false
 }

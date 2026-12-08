@@ -1,254 +1,247 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "@studio-freight/lenis";
-gsap.registerPlugin(ScrollTrigger);
 
-const transitions = {
-    SpringUp: {
-        from: {
-            opacity: 0,
-            scale: 0.75,
-        },
-        to: {
-            ease: "elastic.out(0.6,0.14)",
-            opacity: 1,
-            scale: 1,
-            duration: 4.25,
-            delay: 1.25,
-            stagger: 0.15,
-            scrollTrigger: {
-                trigger: '.Spring_Up',
-            }
-        }
-    },
-    Stagger: {
-        from: {
-            opacity: 0,
-            y: 50,
-        },
-        to: {
-            opacity: 1,
-            y: 0,
-            delay: .125,
-            duration: 1.125,
-            stagger: 0.125,
-            ease: "power2.out"
-        }
-    },
-    FadeUp: {
-        from: {
-            opacity: 0,
-            y: 50,
-        },
-        to: {
-            opacity: 1,
-            y: 0,
-            duration: 1,
-            stagger: 0.15,
-        }
-    },
-    FadeDown: {
-        from: {
-            opacity: 0,
-            y: -50,
-        },
-        to: {
-            opacity: 1,
-            y: 0,
-            delay: 0.25,
-            duration: 1,
-            stagger: 0.15,
-            ease: "power2.out",
-        }
-    },
-    FadeIn: {
-        from: {
-            opacity: 0,
-        },
-        to: {
-            opacity: 1,
-            duration: 1,
-            stagger: 0.125,
-            ease: "power1.out"
-        }
-    },
-    MobileLink: {
-        from: {
-            y: 100,
-            opacity: 0,
-        },
-        to: {
-            y: 0,
-            opacity: 1,
-            duration: 0.3,
-            delay: 0.25,
-            stagger: 0.1,
-            ease: "power1.out"
-        }
-    }
-}
+let cleanupFns: (() => void)[] = [];
 
-// Hero Orbit Spring Animation
-ScrollTrigger.batch(".Spring_Up", {
-    start: "top bottom",
-    onEnter: elements => {
-        gsap.fromTo(elements, transitions.SpringUp.from, transitions.SpringUp.to);
-    },
-    once: true
+const initPortfolio = () => {
+	cleanupFns.forEach((fn) => fn());
+	cleanupFns = [];
+
+	const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	// 1. Lenis Smooth Scrolling
+	if (!prefersReducedMotion) {
+		const lenis = new Lenis({
+			duration: 0.95,
+			easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+			smoothWheel: true,
+		});
+
+		let rafId = 0;
+		const tick = (time: number) => {
+			lenis.raf(time);
+			rafId = requestAnimationFrame(tick);
+		};
+		rafId = requestAnimationFrame(tick);
+
+		document.querySelectorAll<HTMLAnchorElement>("a[href^='#'], a[href^='/#']").forEach((anchor) => {
+			const onClick = (e: MouseEvent) => {
+				const rawHref = anchor.getAttribute("href");
+				if (!rawHref) return;
+				if (rawHref.startsWith("/#") && window.location.pathname !== "/") return;
+				const hash = rawHref.startsWith("/#") ? rawHref.slice(1) : rawHref;
+				if (!hash || hash === "#") return;
+				const target = document.querySelector<HTMLElement>(hash);
+				if (!target) return;
+				e.preventDefault();
+				lenis.scrollTo(target, { offset: -80 });
+			};
+			anchor.addEventListener("click", onClick);
+			cleanupFns.push(() => anchor.removeEventListener("click", onClick));
+		});
+
+		cleanupFns.push(() => {
+			cancelAnimationFrame(rafId);
+			lenis.destroy();
+		});
+	}
+
+	// 2. Light / Dark Theme Toggle
+	const syncThemeIcons = () => {
+		const isLight = document.documentElement.classList.contains("light");
+		document.querySelectorAll<HTMLElement>("[data-theme-sun]").forEach((el) => {
+			el.classList.toggle("hidden", isLight);
+		});
+		document.querySelectorAll<HTMLElement>("[data-theme-moon]").forEach((el) => {
+			el.classList.toggle("hidden", !isLight);
+		});
+	};
+	syncThemeIcons();
+
+	document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
+		const onToggle = () => {
+			const isLight = document.documentElement.classList.toggle("light");
+			try {
+				localStorage.setItem("puneeth-theme-mode", isLight ? "light" : "dark");
+			} catch {
+				// ignore storage errors
+			}
+			syncThemeIcons();
+		};
+		btn.addEventListener("click", onToggle);
+		cleanupFns.push(() => btn.removeEventListener("click", onToggle));
+	});
+
+	// 3. Re-bind Command Palette triggers
+	document.querySelectorAll<HTMLElement>("[data-open-command]").forEach((el) => {
+		const onOpen = () => {
+			window.dispatchEvent(new CustomEvent("puneeth:open-command"));
+		};
+		el.addEventListener("click", onOpen);
+		cleanupFns.push(() => el.removeEventListener("click", onOpen));
+	});
+
+	// 4. Sliding Glide Pill across Nav Links & Filter Tabs
+	document.querySelectorAll<HTMLElement>("[data-glide-group]").forEach((group) => {
+		const pill = group.querySelector<HTMLElement>("[data-glide-pill]");
+		const items = Array.from(group.querySelectorAll<HTMLElement>("[data-glide-item]"));
+		if (!pill || items.length === 0) return;
+
+		const movePillTo = (target: HTMLElement | null) => {
+			if (!target) {
+				pill.style.opacity = "0";
+				return;
+			}
+			pill.style.width = `${target.offsetWidth}px`;
+			pill.style.height = `${target.offsetHeight}px`;
+			pill.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+			pill.style.opacity = "1";
+		};
+
+		const getActive = () => items.find((el) => el.classList.contains("active")) || null;
+		movePillTo(getActive());
+
+		items.forEach((item) => {
+			const onEnter = () => movePillTo(item);
+			item.addEventListener("pointerenter", onEnter);
+			item.addEventListener("focus", onEnter);
+			cleanupFns.push(() => {
+				item.removeEventListener("pointerenter", onEnter);
+				item.removeEventListener("focus", onEnter);
+			});
+		});
+
+		const onLeave = () => movePillTo(getActive());
+		group.addEventListener("pointerleave", onLeave);
+		cleanupFns.push(() => group.removeEventListener("pointerleave", onLeave));
+	});
+
+	// 6. Nav Scrollspy (glide pill follows active section cleanly)
+	const sections = Array.from(document.querySelectorAll<HTMLElement>("section[id]"));
+	const navLinks = Array.from(
+		document.querySelectorAll<HTMLAnchorElement>("#header nav a[href^='#']")
+	);
+	const navGroup = document.querySelector<HTMLElement>("#header [data-glide-group]");
+	const navPill = navGroup?.querySelector<HTMLElement>("[data-glide-pill]") || null;
+
+	const syncScrollMetrics = () => {
+		const scrollY = window.scrollY || 0;
+		if (sections.length === 0) return;
+		const scrollPosition = scrollY + 180;
+		const atBottom =
+			window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
+
+		let activeId = sections[0].getAttribute("id");
+		if (atBottom) {
+			activeId = sections[sections.length - 1].getAttribute("id");
+		} else {
+			for (const section of sections) {
+				if (scrollPosition >= section.offsetTop && scrollPosition < section.offsetTop + section.offsetHeight) {
+					activeId = section.getAttribute("id");
+				}
+			}
+		}
+
+		navLinks.forEach((link) => {
+			const match = link.getAttribute("href") === `#${activeId}`;
+			link.classList.toggle("active", match);
+			if (match && navPill && !navGroup?.matches(":hover")) {
+				navPill.style.width = `${link.offsetWidth}px`;
+				navPill.style.height = `${link.offsetHeight}px`;
+				navPill.style.transform = `translate3d(${link.offsetLeft}px, ${link.offsetTop}px, 0)`;
+				navPill.style.opacity = "1";
+			}
+		});
+	};
+
+	window.addEventListener("scroll", syncScrollMetrics, { passive: true });
+	window.addEventListener("resize", syncScrollMetrics, { passive: true });
+	document.fonts?.ready?.then(() => syncScrollMetrics());
+	syncScrollMetrics();
+	cleanupFns.push(() => {
+		window.removeEventListener("scroll", syncScrollMetrics);
+		window.removeEventListener("resize", syncScrollMetrics);
+	});
+
+	// 6b. Subtle Pointer Tilt for Architectural Portrait Card
+	if (!prefersReducedMotion) {
+		document.querySelectorAll<HTMLElement>("[data-tilt-card]").forEach((card) => {
+			const onMove = (e: PointerEvent) => {
+				const r = card.getBoundingClientRect();
+				const px = (e.clientX - r.left) / (r.width || 1);
+				const py = (e.clientY - r.top) / (r.height || 1);
+				const rx = (0.5 - py) * 6;
+				const ry = (px - 0.5) * 6;
+				card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+			};
+			const onLeave = () => {
+				card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+			};
+			card.addEventListener("pointermove", onMove, { passive: true });
+			card.addEventListener("pointerleave", onLeave);
+			cleanupFns.push(() => {
+				card.removeEventListener("pointermove", onMove);
+				card.removeEventListener("pointerleave", onLeave);
+			});
+		});
+	}
+
+	// 7. Interactive Skills Filter Tabs
+	const skillGroup = document.querySelector<HTMLElement>("#skills [data-glide-group]");
+	const skillPill = skillGroup?.querySelector<HTMLElement>("[data-glide-pill]") || null;
+	const skillTabs = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-skill-tab]"));
+	const skillPanels = Array.from(document.querySelectorAll<HTMLElement>("[data-skill-panel]"));
+
+	skillTabs.forEach((tab) => {
+		const onClick = () => {
+			const target = tab.dataset.skillTab || "all";
+
+			skillTabs.forEach((t) => {
+				const isSelected = t.dataset.skillTab === target;
+				t.setAttribute("aria-pressed", String(isSelected));
+				t.classList.toggle("active", isSelected);
+				t.classList.toggle("text-[var(--ink-primary)]", isSelected);
+				t.classList.toggle("font-semibold", isSelected);
+				t.classList.toggle("text-[var(--ink-muted)]", !isSelected);
+			});
+
+			if (skillPill) {
+				skillPill.style.width = `${tab.offsetWidth}px`;
+				skillPill.style.height = `${tab.offsetHeight}px`;
+				skillPill.style.transform = `translate3d(${tab.offsetLeft}px, ${tab.offsetTop}px, 0)`;
+				skillPill.style.opacity = "1";
+			}
+
+			skillPanels.forEach((panel) => {
+				const show = target === "all" || panel.dataset.skillPanel === target;
+				panel.classList.toggle("hidden", !show);
+			});
+		};
+		tab.addEventListener("click", onClick);
+		cleanupFns.push(() => tab.removeEventListener("click", onClick));
+	});
+
+	// 8. Live Visakhapatnam IST Clock in Footer
+	const vizagClockEl = document.getElementById("vizagClock");
+	const updateClock = () => {
+		if (!vizagClockEl) return;
+		try {
+			vizagClockEl.textContent = new Intl.DateTimeFormat("en-IN", {
+				timeZone: "Asia/Kolkata",
+				hour: "2-digit",
+				minute: "2-digit",
+				hour12: true,
+			}).format(new Date());
+		} catch {
+			// ignore formatting errors
+		}
+	};
+	updateClock();
+	const clockInterval = window.setInterval(updateClock, 30000);
+	cleanupFns.push(() => window.clearInterval(clockInterval));
+};
+
+document.addEventListener("astro:page-load", initPortfolio);
+document.addEventListener("astro:before-swap", () => {
+	cleanupFns.forEach((fn) => fn());
+	cleanupFns = [];
 });
-
-// Stagger Animation
-ScrollTrigger.batch(".Fade_Stagger", {
-    start: "top bottom",
-    onEnter: elements => {
-        gsap.fromTo(elements, transitions.Stagger.from, transitions.Stagger.to);
-
-    },
-    once: true
-});
-
-ScrollTrigger.batch(".Project_Stagger", {
-    start: "top bottom-=100px",
-    onEnter: elements => {
-        gsap.fromTo(elements,
-            {
-                opacity: 0,
-                y: 50,
-            },
-            {
-                opacity: 1,
-                y: 0,
-                duration: 1,
-                delay: 0.25,
-                stagger: {
-                    grid: "auto",
-                    each: 0.125
-                },
-            });
-    },
-    once: true
-});
-
-
-// FadeUp Animation
-ScrollTrigger.batch(".Fade_Up", {
-    start: "top bottom-=100px",
-    onEnter: elements => {
-        gsap.fromTo(elements, transitions.FadeUp.from, transitions.FadeUp.to);
-    },
-    once: true
-});
-
-// FadeDown Animation
-ScrollTrigger.batch(".Fade_Down", {
-    start: "top bottom-=100px",
-    onEnter: elements => {
-        gsap.fromTo(elements, transitions.FadeDown.from, transitions.FadeDown.to);
-    },
-    once: true
-});
-
-// FadeIn Animation
-ScrollTrigger.batch(".Fade_In", {
-    onEnter: elements => {
-        gsap.fromTo(elements, transitions.FadeIn.from, transitions.FadeIn.to)
-    },
-    once: true
-});
-
-// Mobile Nav Ham-Menu Animation
-const MobileNavElement = document.querySelector("#mobileHeaderNav");
-let isMenuOpen = false;
-const dimensions = {
-    width: window.innerWidth,
-    height: window.innerHeight,
-}
-const menuTl = gsap.timeline({ paused: true });
-
-if (MobileNavElement) {
-    menuTl.fromTo(
-        MobileNavElement,
-        {
-            clipPath: `circle(30px at ${dimensions.width + 30}px -30px)`,
-            backgroundColor: "var(--base)",
-        },
-        {
-            clipPath: `circle(${(dimensions.height * 2) + 200}px at 40px 40px)`,
-            backgroundColor: "var(--primaryLite)",
-            duration: 0.6,
-            ease: "power1.inOut"
-        }
-    );
-}
-
-// MobileNav Link FadeUp animation
-const MobileLinkElement = document.querySelectorAll("#mobileHeaderNav .MobileHeader_Nav");
-const linkTl = gsap.timeline({ paused: true });
-
-if (MobileLinkElement.length !== 0) {
-    linkTl.fromTo(MobileLinkElement, transitions.MobileLink.from, transitions.MobileLink.to);
-}
-
-// Event listener to trigger MobileNav animations
-const HamMenuButton = document.getElementById("Ham_Menu");
-
-const closeNav = () => {
-    linkTl.reverse()
-    setTimeout(() => {
-        menuTl.reverse();
-    }, 350)
-}
-
-HamMenuButton?.addEventListener('click', () => {
-    if (!isMenuOpen) {
-        menuTl.play();
-        linkTl.play()
-    } else {
-        closeNav()
-    }
-    isMenuOpen = !isMenuOpen;
-    HamMenuButton?.classList.toggle("isOpen");
-});
-
-// Close Nav menu after Theme button click for Mobile sizes
-const themeToggleMobileBtn = document.getElementById("themeToggleMobile");
-const themeToggleMobileProjectBtn = document.getElementById("themeToggleMobileProject");
-themeToggleMobileBtn?.addEventListener('click', () => {
-    closeNav()
-    isMenuOpen = !isMenuOpen;
-    HamMenuButton?.classList.toggle("isOpen");
-});
-themeToggleMobileProjectBtn?.addEventListener('click', () => {
-    closeNav()
-    isMenuOpen = !isMenuOpen;
-    HamMenuButton?.classList.toggle("isOpen");
-});
-
-// Smooth Scrolling
-const lenis = new Lenis();
-lenis.on("scroll", ScrollTrigger.update);
-gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
-});
-gsap.ticker.lagSmoothing(0);
-
-// Smooth scroll on Nav Link Click
-document
-    .querySelectorAll('nav a, a[href^="#home"]')
-    .forEach((el) => {
-        el.addEventListener("click", () => {
-            const id = el.getAttribute("href")?.slice(1);
-            if (!id) return;
-
-            const target = document.getElementById(id);
-            if (target) {
-                lenis.scrollTo(target);
-
-                if (window.innerWidth < 1024) {
-                    closeNav()
-                    isMenuOpen = !isMenuOpen;
-                    HamMenuButton?.classList.toggle("isOpen");
-                }
-            }
-        });
-    });

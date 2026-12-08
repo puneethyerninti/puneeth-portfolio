@@ -1,0 +1,73 @@
+---
+import { FoldText } from "./Preact";
+const certifications = [
+	{
+		title: "Full Stack Developer Bootcamp",
+		issuer: "GeeksforGeeks",
+		focus: "Full-Stack",
+	},
+	{
+		title: "Python Programming Masterclass",
+		issuer: "Udemy",
+		focus: "Python",
+	},
+	{ title: "Web Development Course", issuer: "Udemy", focus: "Web" },
+	{
+		title: "C++ Programming Course",
+		issuer: "GeeksforGeeks",
+		focus: "C++ / DSA",
+	},
+];
+---
+
+<section
+	id="education"
+	class="py-16 sm:py-24 px-6 border-t border-[var(--hairline)]"
+>
+	<div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+		<div class="lg:col-span-5 space-y-6">
+			<div>
+				<p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">04 / Education</p>
+			</div>
+			<div class="space-y-3">
+				<p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+					Bachelor of Technology · 2022–2026
+				</p>
+				<h2 aria-label="Electronics and Communication Engineering" class="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
+					<FoldText client:visible text="Electronics & Communication Engineering" splitBy="word" trigger="scroll" duration={0.6} stagger={0.025} fontSize="inherit" fontWeight={600} />
+				</h2>
+				<p class="text-base text-[var(--ink-secondary)]">
+					Nadimpalli Satyanarayana Institute of Technology · Visakhapatnam, Andhra Pradesh
+				</p>
+			</div>
+		</div>
+
+		<div class="lg:col-span-7">
+			<div class="flex items-baseline justify-between gap-4 border-b border-[var(--hairline-strong)] pb-3 mb-1">
+				<h3 class="font-display text-xl text-[var(--ink-primary)]">Certifications</h3>
+				<span class="font-mono text-[11px] text-[var(--ink-muted)]">{certifications.length} records</span>
+			</div>
+			<div class="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
+			{certifications.map((cert, idx) => (
+				<div class="py-5 px-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group">
+					<div class="flex items-center gap-4">
+						<span class="font-mono text-xs text-[var(--accent)] shrink-0">
+							0{idx + 1}
+						</span>
+						<p class="text-sm sm:text-[15px] font-medium text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
+							{cert.title}
+						</p>
+					</div>
+
+					<div class="flex items-center gap-5 font-mono text-xs text-[var(--ink-muted)] pl-8 sm:pl-0">
+						<span>{cert.issuer}</span>
+						<span class="text-[var(--ink-secondary)] uppercase tracking-wider text-[10px]">
+							{cert.focus}
+						</span>
+					</div>
+				</div>
+			))}
+			</div>
+		</div>
+	</div>
+</section>
