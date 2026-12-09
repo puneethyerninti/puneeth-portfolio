@@ -30,10 +30,10 @@ const HeroWaves = () => {
 		>
 			<GradientWaves
 				lightMode={isLight}
-				backgroundColor={isLight ? "#f7f4ed" : "#0c0c0b"}
-				horizonColor={isLight ? "#e7dfd0" : "#292116"}
-				waveColor={isLight ? "#d2c3a9" : "#443521"}
-				crestColor={isLight ? "#91611e" : "#ecc682"}
+				backgroundColor={isLight ? "#fafafa" : "#09090b"}
+				horizonColor={isLight ? "#e4e4e7" : "#111827"}
+				waveColor={isLight ? "#cbd5e1" : "#1e3a8a"}
+				crestColor={isLight ? "#2563eb" : "#60a5fa"}
 				speed={0.28}
 				amplitude={2.3}
 				waveScale={0.55}

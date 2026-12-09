@@ -1,9 +1,9 @@
 .specular-button {
   --sb-radius: 6px;
-  --sb-tint: #d8af6a;
+  --sb-tint: #60a5fa;
   --sb-tint-opacity: 0.08;
   --sb-blur: 0px;
-  --sb-text-color: #f2eee5;
+  --sb-text-color: #f4f4f5;
 
   position: relative;
   isolation: isolate;

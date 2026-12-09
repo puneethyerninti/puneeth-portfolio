@@ -1,33 +1,33 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 :root {
-	--bg-page: #0c0c0b;
-	--bg-surface: #141412;
-	--bg-elevated: #1b1b18;
-	--bg-header: #0c0c0b;
-	--bg-drawer: #0c0c0b;
+	--bg-page: #09090b;
+	--bg-surface: #111114;
+	--bg-elevated: #18181c;
+	--bg-header: #09090b;
+	--bg-drawer: #09090b;
 
-	--ink-primary: #f2eee5;
-	--ink-secondary: #b5afa4;
-	--ink-muted: #7e786e;
+	--ink-primary: #f4f4f5;
+	--ink-secondary: #a1a1aa;
+	--ink-muted: #71717a;
 
-	--hairline: rgba(242, 238, 229, 0.09);
-	--hairline-strong: rgba(242, 238, 229, 0.18);
+	--hairline: rgba(244, 244, 245, 0.09);
+	--hairline-strong: rgba(244, 244, 245, 0.18);
 
-	--accent: #d8af6a;
-	--accent-soft: rgba(216, 175, 106, 0.1);
-	--accent-border: rgba(216, 175, 106, 0.34);
-	--accent-emerald: #6ee7b7;
+	--accent: #60a5fa;
+	--accent-soft: rgba(96, 165, 250, 0.1);
+	--accent-border: rgba(96, 165, 250, 0.34);
+	--accent-emerald: #60a5fa;
 
-	--font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
-	--font-serif: "Newsreader", Georgia, serif;
-	--font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+	--font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+	--font-serif: "Space Grotesk", system-ui, -apple-system, sans-serif;
+	--font-sans: "Inter", system-ui, -apple-system, sans-serif;
+	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-	--bg-subtle: rgba(242, 238, 229, 0.035);
-	--bg-subtle-hover: rgba(242, 238, 229, 0.075);
+	--bg-subtle: rgba(244, 244, 245, 0.04);
+	--bg-subtle-hover: rgba(244, 244, 245, 0.08);
 	--bg-card: var(--bg-surface);
 	--text-primary: var(--ink-primary);
 	--text-secondary: var(--ink-secondary);
@@ -37,26 +37,26 @@
 }
 
 html.light {
-	--bg-page: #f7f4ed;
-	--bg-surface: #eee9de;
-	--bg-elevated: #e4ded0;
-	--bg-header: #f7f4ed;
-	--bg-drawer: #f7f4ed;
+	--bg-page: #fafafa;
+	--bg-surface: #f4f4f5;
+	--bg-elevated: #e4e4e7;
+	--bg-header: #fafafa;
+	--bg-drawer: #fafafa;
 
-	--ink-primary: #161411;
-	--ink-secondary: #433f37;
-	--ink-muted: #6c665b;
+	--ink-primary: #09090b;
+	--ink-secondary: #3f3f46;
+	--ink-muted: #71717a;
 
-	--hairline: rgba(22, 20, 17, 0.1);
-	--hairline-strong: rgba(22, 20, 17, 0.2);
+	--hairline: rgba(9, 9, 11, 0.09);
+	--hairline-strong: rgba(9, 9, 11, 0.18);
 
-	--accent: #91611e;
-	--accent-soft: rgba(145, 97, 30, 0.09);
-	--accent-border: rgba(145, 97, 30, 0.32);
-	--accent-emerald: #15803d;
+	--accent: #2563eb;
+	--accent-soft: rgba(37, 99, 235, 0.08);
+	--accent-border: rgba(37, 99, 235, 0.3);
+	--accent-emerald: #2563eb;
 
-	--bg-subtle: rgba(22, 20, 17, 0.035);
-	--bg-subtle-hover: rgba(22, 20, 17, 0.07);
+	--bg-subtle: rgba(9, 9, 11, 0.035);
+	--bg-subtle-hover: rgba(9, 9, 11, 0.07);
 }
 
 *,
@@ -100,9 +100,10 @@ body {
 }
 
 .font-serif-editorial {
-	font-family: var(--font-serif) !important;
-	font-style: italic;
+	font-family: var(--font-display) !important;
+	font-style: normal;
 	font-weight: 400;
+	letter-spacing: -0.025em;
 }
 
 .font-mono {

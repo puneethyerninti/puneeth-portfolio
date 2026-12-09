@@ -240,33 +240,33 @@ const SpecularButton = ({
     themeVariant === 'primary'
       ? isLight
         ? {
-            tint: '#161411',
+            tint: '#09090b',
             tintOpacity: 0.94,
-            textColor: '#f7f4ed',
-            lineColor: '#e5be78',
-            baseColor: '#4e463a',
+            textColor: '#fafafa',
+            lineColor: '#3b82f6',
+            baseColor: '#52525b',
           }
         : {
-            tint: '#f2eee5',
+            tint: '#f4f4f5',
             tintOpacity: 0.94,
-            textColor: '#0c0c0b',
-            lineColor: '#d8af6a',
-            baseColor: '#9c8f7a',
+            textColor: '#09090b',
+            lineColor: '#60a5fa',
+            baseColor: '#71717a',
           }
       : isLight
         ? {
-            tint: '#91611e',
+            tint: '#2563eb',
             tintOpacity: 0.08,
-            textColor: '#161411',
-            lineColor: '#91611e',
-            baseColor: '#9f9686',
+            textColor: '#09090b',
+            lineColor: '#2563eb',
+            baseColor: '#a1a1aa',
           }
         : {
-            tint: '#d8af6a',
+            tint: '#60a5fa',
             tintOpacity: 0.08,
-            textColor: '#f2eee5',
-            lineColor: '#e5be78',
-            baseColor: '#4a4439',
+            textColor: '#f4f4f5',
+            lineColor: '#60a5fa',
+            baseColor: '#3f3f46',
           };
 
   const resolvedTint = tint ?? palette.tint;
