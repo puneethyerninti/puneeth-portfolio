@@ -6,6 +6,7 @@ import {
 	BackendStack,
 	DatabaseAIStack,
 	FrontendToolsStack,
+	MarqueeStack,
 } from "../utils/SkillStack";
 
 const groups = [
@@ -23,7 +24,7 @@ const groups = [
 	<div class="mx-auto max-w-6xl space-y-12">
 		<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
 			<div>
-				<p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+				<p class="text-xs font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
 					03 / Technical Stack
 				</p>
 				<h2 aria-label="Tools and Technologies" class="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] mt-2">
@@ -33,7 +34,7 @@ const groups = [
 
 			<div
 				data-glide-group
-				class="relative inline-flex flex-wrap items-center gap-1 rounded-[4px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-1 font-mono text-xs"
+				class="relative inline-flex flex-wrap items-center gap-1 rounded-[4px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-1 text-xs"
 				role="group"
 				aria-label="Filter Technical Stack"
 			>
@@ -62,7 +63,34 @@ const groups = [
 			</div>
 		</div>
 
-		<!-- Open Editorial Capability Rows (Zero Boxed Grid Clutter, Zero Stock Icons) -->
+		<!-- Kinetic Infinite Stack Marquee -->
+		<div
+			class="marquee-shell relative overflow-hidden py-3 border-y border-[var(--hairline)]"
+			style="-webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);"
+		>
+			<div class="marquee-track gap-6">
+				{[...MarqueeStack, ...MarqueeStack].map((item) => (
+					<a
+						href={item.link}
+						target="_blank"
+						rel="noreferrer"
+						class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-[4px] border border-[var(--hairline)] bg-[var(--bg-surface)]/70 hover:border-[var(--accent-border)] transition-colors shrink-0"
+					>
+						<Image
+							src={item.icon}
+							alt=""
+							width={16}
+							height={16}
+							class={`w-4 h-4 object-contain ${item.mono ? "theme-mono-icon" : ""}`}
+						/>
+						<span class="text-xs font-medium text-[var(--ink-primary)]">{item.name}</span>
+						<span class="text-[11px] text-[var(--ink-muted)]">{item.tag}</span>
+					</a>
+				))}
+			</div>
+		</div>
+
+		<!-- Open Editorial Capability Rows -->
 		<div class="divide-y divide-[var(--hairline)] border-t border-b border-[var(--hairline)]">
 			{groups.map((group) => (
 				<div

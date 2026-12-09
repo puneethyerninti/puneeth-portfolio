@@ -5,6 +5,7 @@ export { default as CopyEmailButton } from "./CopyEmailButton";
 export { default as ContactForm } from "./ContactForm";
 export { default as CommandPalette } from "./CommandPalette";
 export { default as CircularCarousel } from "./CircularCarousel";
+export { default as ExperienceShowcase } from "./ExperienceShowcase";
 export { default as GradientWaves } from "./GradientWaves";
 export { default as HeroWaves } from "./HeroWaves";
 export { default as Lanyard } from "./Lanyard";

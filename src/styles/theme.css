@@ -137,8 +137,30 @@ html.light .theme-mono-icon {
 	animation: blurWordReveal 420ms var(--ease-out) both;
 }
 
+@keyframes marqueeScroll {
+	0% {
+		transform: translate3d(0, 0, 0);
+	}
+	100% {
+		transform: translate3d(-50%, 0, 0);
+	}
+}
+
+.marquee-track {
+	display: flex;
+	width: max-content;
+	animation: marqueeScroll 34s linear infinite;
+}
+
+.marquee-shell:hover .marquee-track {
+	animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.blur-word-reveal {
+		animation: none;
+	}
+	.marquee-track {
 		animation: none;
 	}
 
