@@ -7,6 +7,7 @@ export { default as CommandPalette } from "./CommandPalette";
 export { default as CircularCarousel } from "./CircularCarousel";
 export { default as GradientWaves } from "./GradientWaves";
 export { default as HeroWaves } from "./HeroWaves";
+export { default as Lanyard } from "./Lanyard";
 export { default as MaskedHeading } from "./MaskedHeading";
 export { default as ProfileCard } from "./ProfileCard";
 export { default as ProjectShowcase } from "./ProjectShowcase";
