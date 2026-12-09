@@ -1,4 +1,8 @@
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface RoleItem {
 	id: string;
@@ -9,10 +13,9 @@ interface RoleItem {
 	badge: string;
 	bullets: string[];
 	stack: string[];
-	previews?: {
+	links?: {
 		label: string;
 		href: string;
-		image: string;
 	}[];
 }
 
@@ -31,9 +34,9 @@ const ROLES: RoleItem[] = [
 			"Improved backend performance through MongoDB indexing and query optimization, asynchronous processing, WebSocket updates, and Render deployment.",
 		],
 		stack: ["FastAPI", "MongoDB", "Firebase Auth", "RBAC", "WebSockets", "Render"],
-		previews: [
-			{ label: "Rivan Reality", href: "https://rivanreality.com/", image: "/showcase/rivan.svg" },
-			{ label: "Momentra", href: "https://www.momentraindia.com/", image: "/showcase/momentra.svg" },
+		links: [
+			{ label: "rivanreality.com", href: "https://rivanreality.com/" },
+			{ label: "momentraindia.com", href: "https://www.momentraindia.com/" },
 		],
 	},
 	{
@@ -66,12 +69,54 @@ const ROLES: RoleItem[] = [
 
 const ExperienceShowcase = () => {
 	const [activeIdx, setActiveIdx] = useState(0);
-	const [previewIdx, setPreviewIdx] = useState(0);
 	const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+	const rootRef = useRef<HTMLDivElement>(null);
 	const cardRef = useRef<HTMLDivElement>(null);
+	const contentRef = useRef<HTMLDivElement>(null);
 
 	const active = ROLES[activeIdx] || ROLES[0];
-	const activePreview = active.previews?.[previewIdx] || active.previews?.[0];
+
+	useEffect(() => {
+		const root = rootRef.current;
+		if (!root) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+		const ctx = gsap.context(() => {
+			gsap.from("[data-exp-rail]", {
+				y: 24,
+				opacity: 0,
+				duration: 0.65,
+				ease: "power3.out",
+				scrollTrigger: { trigger: root, start: "top 82%", once: true },
+			});
+			gsap.from(cardRef.current, {
+				y: 28,
+				opacity: 0,
+				duration: 0.75,
+				delay: 0.08,
+				ease: "power3.out",
+				scrollTrigger: { trigger: root, start: "top 82%", once: true },
+			});
+		}, root);
+
+		return () => ctx.revert();
+	}, []);
+
+	useEffect(() => {
+		const el = contentRef.current;
+		if (!el) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+		const ctx = gsap.context(() => {
+			gsap.fromTo(
+				el.querySelectorAll("[data-exp-stagger]"),
+				{ y: 12, opacity: 0 },
+				{ y: 0, opacity: 1, duration: 0.4, stagger: 0.055, ease: "power3.out" }
+			);
+		}, el);
+
+		return () => ctx.revert();
+	}, [activeIdx]);
 
 	const handleMove = (e: PointerEvent) => {
 		const el = cardRef.current;
@@ -85,26 +130,29 @@ const ExperienceShowcase = () => {
 	};
 
 	return (
-		<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start border-t border-[var(--hairline)] pt-10">
+		<div
+			ref={rootRef}
+			class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start border-t border-[var(--hairline)] pt-10"
+		>
 			{/* Interactive Role Selector Rail */}
-			<div class="lg:col-span-4 flex flex-col divide-y divide-[var(--hairline)] border-t border-b border-[var(--hairline)]">
+			<div
+				data-exp-rail
+				class="lg:col-span-4 flex flex-col divide-y divide-[var(--hairline)] border-t border-b border-[var(--hairline)]"
+			>
 				{ROLES.map((item, idx) => {
 					const isSelected = idx === activeIdx;
 					return (
 						<button
 							key={item.id}
 							type="button"
-							onClick={() => {
-								setActiveIdx(idx);
-								setPreviewIdx(0);
-							}}
+							onClick={() => setActiveIdx(idx)}
 							class={`group relative w-full text-left py-4 px-3.5 transition-colors cursor-pointer ${
 								isSelected ? "bg-[var(--bg-surface)]" : "hover:bg-[var(--bg-subtle)]"
 							}`}
 						>
 							<span
 								aria-hidden="true"
-								class={`absolute left-0 top-0 bottom-0 w-[2px] transition-opacity ${
+								class={`absolute left-0 top-0 bottom-0 w-[2px] transition-all duration-300 ${
 									isSelected ? "bg-[var(--accent)] opacity-100" : "opacity-0"
 								}`}
 							/>
@@ -115,10 +163,10 @@ const ExperienceShowcase = () => {
 								<span class="text-[11px] uppercase tracking-wider">{item.badge}</span>
 							</div>
 							<h3
-								class={`font-display text-lg font-semibold tracking-[-0.02em] mt-1 transition-colors ${
+								class={`font-display text-lg font-semibold tracking-[-0.02em] mt-1 transition-all duration-200 ${
 									isSelected
-										? "text-[var(--ink-primary)]"
-										: "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
+										? "text-[var(--ink-primary)] translate-x-1"
+										: "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)] group-hover:translate-x-1"
 								}`}
 							>
 								{item.role}
@@ -136,19 +184,22 @@ const ExperienceShowcase = () => {
 				ref={cardRef}
 				onPointerMove={handleMove}
 				onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
-				class="lg:col-span-8 relative rounded-[6px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-6 overflow-hidden"
+				class="lg:col-span-8 relative rounded-[6px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] p-6 sm:p-8 overflow-hidden"
 			>
 				<div
 					aria-hidden="true"
 					class="pointer-events-none absolute inset-0 transition-opacity duration-300"
 					style={{
 						opacity: spot.active ? 1 : 0,
-						background: `radial-gradient(420px circle at ${spot.x}% ${spot.y}%, rgba(96, 165, 250, 0.08), transparent 60%)`,
+						background: `radial-gradient(420px circle at ${spot.x}% ${spot.y}%, rgba(96, 165, 250, 0.09), transparent 60%)`,
 					}}
 				/>
 
-				<div class="relative z-10 space-y-6">
-					<div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--hairline)] pb-5">
+				<div ref={contentRef} class="relative z-10 space-y-6">
+					<div
+						data-exp-stagger
+						class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--hairline)] pb-5"
+					>
 						<div>
 							<p class="text-xs font-medium text-[var(--accent)]">{active.dates}</p>
 							<h3 class="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[var(--ink-primary)] mt-1">
@@ -159,56 +210,27 @@ const ExperienceShowcase = () => {
 							</p>
 						</div>
 
-						{active.previews && (
-							<div class="flex items-center gap-1 rounded-[4px] border border-[var(--hairline)] bg-[var(--bg-page)] p-1 text-xs">
-								{active.previews.map((prev, pIdx) => (
-									<button
-										key={prev.label}
-										type="button"
-										onClick={() => setPreviewIdx(pIdx)}
-										class={`px-2.5 py-1 rounded-[3px] transition-colors cursor-pointer ${
-											previewIdx === pIdx
-												? "bg-[var(--ink-primary)] text-[var(--bg-page)] font-medium"
-												: "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-										}`}
+						{active.links && (
+							<div class="flex flex-wrap items-center gap-4 pt-1">
+								{active.links.map((l) => (
+									<a
+										key={l.href}
+										href={l.href}
+										target="_blank"
+										rel="noreferrer"
+										class="link-draw text-xs font-medium text-[var(--accent)]"
 									>
-										{prev.label}
-									</button>
+										<span>{l.label}</span>
+										<span aria-hidden="true">↗</span>
+									</a>
 								))}
 							</div>
 						)}
 					</div>
 
-					{activePreview && (
-						<div class="rounded-[4px] border border-[var(--hairline)] bg-[var(--bg-page)] overflow-hidden">
-							<div class="aspect-[16/7] w-full overflow-hidden">
-								<img
-									src={activePreview.image}
-									alt={`${activePreview.label} backend architecture`}
-									loading="lazy"
-									class="w-full h-full object-cover object-center"
-								/>
-							</div>
-							<div class="px-4 py-2.5 border-t border-[var(--hairline)] flex items-center justify-between text-xs">
-								<span class="text-[var(--ink-secondary)] font-medium">
-									{activePreview.label} Production Service
-								</span>
-								<a
-									href={activePreview.href}
-									target="_blank"
-									rel="noreferrer"
-									class="link-draw text-[var(--accent)] font-medium"
-								>
-									<span>Visit Live Site</span>
-									<span aria-hidden="true">↗</span>
-								</a>
-							</div>
-						</div>
-					)}
-
 					<ul class="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[var(--ink-secondary)]">
 						{active.bullets.map((b, i) => (
-							<li key={i} class="flex items-start gap-3">
+							<li key={`${active.id}-${i}`} data-exp-stagger class="flex items-start gap-3">
 								<span class="font-mono text-[11px] text-[var(--accent)] mt-1 shrink-0">
 									0{i + 1}
 								</span>
@@ -217,7 +239,10 @@ const ExperienceShowcase = () => {
 						))}
 					</ul>
 
-					<div class="pt-4 border-t border-[var(--hairline)] flex flex-wrap gap-2">
+					<div
+						data-exp-stagger
+						class="pt-4 border-t border-[var(--hairline)] flex flex-wrap gap-2"
+					>
 						{active.stack.map((tech) => (
 							<span
 								key={tech}

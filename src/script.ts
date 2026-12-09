@@ -1,4 +1,8 @@
 import Lenis from "@studio-freight/lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 let cleanupFns: (() => void)[] = [];
 
@@ -214,11 +218,74 @@ const initPortfolio = () => {
 			skillPanels.forEach((panel) => {
 				const show = target === "all" || panel.dataset.skillPanel === target;
 				panel.classList.toggle("hidden", !show);
+				if (show && !prefersReducedMotion) {
+					gsap.fromTo(
+						panel.querySelectorAll(".skill-token"),
+						{ y: 10, opacity: 0 },
+						{ y: 0, opacity: 1, duration: 0.35, stagger: 0.02, ease: "power3.out", clearProps: "transform,opacity" }
+					);
+				}
 			});
 		};
 		tab.addEventListener("click", onClick);
 		cleanupFns.push(() => tab.removeEventListener("click", onClick));
 	});
+
+	// 7b. GSAP ScrollTrigger Choreography for Skills, Education & Contact
+	if (!prefersReducedMotion) {
+		const motionCtx = gsap.context(() => {
+			if (skillPanels.length > 0) {
+				gsap.from(skillPanels, {
+					y: 22,
+					opacity: 0,
+					duration: 0.6,
+					stagger: 0.1,
+					ease: "power3.out",
+					clearProps: "transform,opacity",
+					scrollTrigger: {
+						trigger: "#skills",
+						start: "top 78%",
+						once: true,
+					},
+				});
+			}
+
+			const eduCards = document.querySelectorAll<HTMLElement>("[data-edu-card]");
+			if (eduCards.length > 0) {
+				gsap.from(eduCards, {
+					y: 24,
+					opacity: 0,
+					duration: 0.6,
+					stagger: 0.08,
+					ease: "power3.out",
+					clearProps: "transform,opacity",
+					scrollTrigger: {
+						trigger: "#education",
+						start: "top 80%",
+						once: true,
+					},
+				});
+			}
+
+			const contactCols = document.querySelectorAll<HTMLElement>("[data-contact-col]");
+			if (contactCols.length > 0) {
+				gsap.from(contactCols, {
+					y: 22,
+					opacity: 0,
+					duration: 0.65,
+					stagger: 0.12,
+					ease: "power3.out",
+					clearProps: "transform,opacity",
+					scrollTrigger: {
+						trigger: "#contact",
+						start: "top 82%",
+						once: true,
+					},
+				});
+			}
+		});
+		cleanupFns.push(() => motionCtx.revert());
+	}
 
 	// 8. Live Visakhapatnam IST Clock in Footer
 	const vizagClockEl = document.getElementById("vizagClock");

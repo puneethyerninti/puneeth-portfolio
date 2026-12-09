@@ -5,11 +5,6 @@ import type { ShowcaseProject } from "./Preact/ProjectShowcase";
 
 const activeProjects = ProjectsList.filter((p) => !p.hideProject);
 
-const diagramsBySlug: Record<string, string> = {
-	"objekta-3d-design-studio": "/showcase/objekta.svg",
-	"docuchat-ai-document-research": "/showcase/docuchat.svg",
-};
-
 const showcaseProjects: ShowcaseProject[] = activeProjects.map((project) => {
 	const slug = project.slug || project.Name.replaceAll(" ", "-").toLowerCase();
 	const [titlePart, ...rest] = project.Name.split("/");
@@ -24,7 +19,6 @@ const showcaseProjects: ShowcaseProject[] = activeProjects.map((project) => {
 		link: project.Link,
 		source: project.Source,
 		images: project.Images || [],
-		diagram: diagramsBySlug[slug],
 		responsibilities: project.Responsibilities || [],
 		tech: (project.Tech || []).map((t) => t.title),
 	};
