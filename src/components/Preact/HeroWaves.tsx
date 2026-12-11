@@ -3,6 +3,10 @@ import GradientWaves from "./GradientWaves";
 
 const HeroWaves = () => {
 	const [isLight, setIsLight] = useState(false);
+	const [isMobile, setIsMobile] = useState(() =>
+		typeof window !== "undefined" &&
+		window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
+	);
 
 	useEffect(() => {
 		const sync = () => {
@@ -14,7 +18,15 @@ const HeroWaves = () => {
 			attributes: true,
 			attributeFilter: ["class"],
 		});
-		return () => observer.disconnect();
+
+		const mq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+		const syncMobile = () => setIsMobile(mq.matches);
+		mq.addEventListener?.("change", syncMobile);
+
+		return () => {
+			observer.disconnect();
+			mq.removeEventListener?.("change", syncMobile);
+		};
 	}, []);
 
 	return (
@@ -44,13 +56,14 @@ const HeroWaves = () => {
 				sheen={0.58}
 				brightness={isLight ? 0.96 : 1.0}
 				opacity={isLight ? 0.55 : 0.65}
-				grain={0.07}
-				quality="medium"
+				grain={isMobile ? 0.03 : 0.07}
+				quality={isMobile ? "low" : "medium"}
+				dpr={isMobile ? 1 : 1.5}
 				intro={false}
-				mouseInteraction={true}
+				mouseInteraction={!isMobile}
 				parallaxStrength={0.35}
 				mouseStrength={0.5}
-				swellOnClick={true}
+				swellOnClick={!isMobile}
 			/>
 		</div>
 	);

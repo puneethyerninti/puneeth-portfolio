@@ -321,6 +321,7 @@ const SpecularButton = ({
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
 
+    const isCoarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const colors = new Map<string, [number, number, number]>();
@@ -440,7 +441,7 @@ const SpecularButton = ({
       const box = entry?.borderBoxSize?.[0];
       view.width = Math.max(1, box ? box.inlineSize : control.offsetWidth);
       view.height = Math.max(1, box ? box.blockSize : control.offsetHeight);
-      view.ratio = Math.min(window.devicePixelRatio || 1, 3);
+      view.ratio = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 2);
       canvas.width = Math.max(1, Math.round((view.width + PAD * 2) * view.ratio));
       canvas.height = Math.max(1, Math.round((view.height + PAD * 2) * view.ratio));
       if (state.ready) draw(settingsRef.current);
@@ -448,6 +449,7 @@ const SpecularButton = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.known = true;

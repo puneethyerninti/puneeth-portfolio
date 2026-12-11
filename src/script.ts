@@ -11,9 +11,10 @@ const initPortfolio = () => {
 	cleanupFns = [];
 
 	const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
-	// 1. Lenis Smooth Scrolling
-	if (!prefersReducedMotion) {
+	// 1. Smooth Scrolling (Lenis for desktop wheel; native compositor scrolling on touch)
+	if (!prefersReducedMotion && !isCoarsePointer) {
 		const lenis = new Lenis({
 			duration: 0.95,
 			easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -46,6 +47,22 @@ const initPortfolio = () => {
 		cleanupFns.push(() => {
 			cancelAnimationFrame(rafId);
 			lenis.destroy();
+		});
+	} else {
+		document.querySelectorAll<HTMLAnchorElement>("a[href^='#'], a[href^='/#']").forEach((anchor) => {
+			const onClick = (e: MouseEvent) => {
+				const rawHref = anchor.getAttribute("href");
+				if (!rawHref) return;
+				if (rawHref.startsWith("/#") && window.location.pathname !== "/") return;
+				const hash = rawHref.startsWith("/#") ? rawHref.slice(1) : rawHref;
+				if (!hash || hash === "#") return;
+				const target = document.querySelector<HTMLElement>(hash);
+				if (!target) return;
+				e.preventDefault();
+				target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+			};
+			anchor.addEventListener("click", onClick);
+			cleanupFns.push(() => anchor.removeEventListener("click", onClick));
 		});
 	}
 
@@ -119,36 +136,49 @@ const initPortfolio = () => {
 		cleanupFns.push(() => group.removeEventListener("pointerleave", onLeave));
 	});
 
-	// 6. Nav Scrollspy (glide pill follows active section cleanly)
+	// 6. Nav Scrollspy (cached bounds + rAF throttled, desktop only)
 	const sections = Array.from(document.querySelectorAll<HTMLElement>("section[id]"));
 	const navLinks = Array.from(
 		document.querySelectorAll<HTMLAnchorElement>("#header nav a[href^='#']")
 	);
 	const navGroup = document.querySelector<HTMLElement>("#header [data-glide-group]");
 	const navPill = navGroup?.querySelector<HTMLElement>("[data-glide-pill]") || null;
+	let sectionBounds: { id: string | null; top: number; bottom: number }[] = [];
+	let docScrollHeight = 0;
+	let scrollRaf = 0;
+
+	const measureSections = () => {
+		docScrollHeight = document.documentElement.scrollHeight;
+		sectionBounds = sections.map((s) => ({
+			id: s.getAttribute("id"),
+			top: s.offsetTop,
+			bottom: s.offsetTop + s.offsetHeight,
+		}));
+	};
 
 	const syncScrollMetrics = () => {
+		scrollRaf = 0;
+		if (window.innerWidth < 1024 || sectionBounds.length === 0) return;
 		const scrollY = window.scrollY || 0;
-		if (sections.length === 0) return;
 		const scrollPosition = scrollY + 180;
-		const atBottom =
-			window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
+		const atBottom = window.innerHeight + scrollY >= docScrollHeight - 40;
 
-		let activeId = sections[0].getAttribute("id");
+		let activeId = sectionBounds[0].id;
 		if (atBottom) {
-			activeId = sections[sections.length - 1].getAttribute("id");
+			activeId = sectionBounds[sectionBounds.length - 1].id;
 		} else {
-			for (const section of sections) {
-				if (scrollPosition >= section.offsetTop && scrollPosition < section.offsetTop + section.offsetHeight) {
-					activeId = section.getAttribute("id");
+			for (const section of sectionBounds) {
+				if (scrollPosition >= section.top && scrollPosition < section.bottom) {
+					activeId = section.id;
 				}
 			}
 		}
 
+		const isHovered = navGroup?.matches(":hover");
 		navLinks.forEach((link) => {
 			const match = link.getAttribute("href") === `#${activeId}`;
 			link.classList.toggle("active", match);
-			if (match && navPill && !navGroup?.matches(":hover")) {
+			if (match && navPill && !isHovered) {
 				navPill.style.width = `${link.offsetWidth}px`;
 				navPill.style.height = `${link.offsetHeight}px`;
 				navPill.style.transform = `translate3d(${link.offsetLeft}px, ${link.offsetTop}px, 0)`;
@@ -157,17 +187,30 @@ const initPortfolio = () => {
 		});
 	};
 
-	window.addEventListener("scroll", syncScrollMetrics, { passive: true });
-	window.addEventListener("resize", syncScrollMetrics, { passive: true });
-	document.fonts?.ready?.then(() => syncScrollMetrics());
+	const onScroll = () => {
+		if (!scrollRaf) {
+			scrollRaf = requestAnimationFrame(syncScrollMetrics);
+		}
+	};
+
+	const onResize = () => {
+		measureSections();
+		syncScrollMetrics();
+	};
+
+	measureSections();
+	window.addEventListener("scroll", onScroll, { passive: true });
+	window.addEventListener("resize", onResize, { passive: true });
+	document.fonts?.ready?.then(onResize);
 	syncScrollMetrics();
 	cleanupFns.push(() => {
-		window.removeEventListener("scroll", syncScrollMetrics);
-		window.removeEventListener("resize", syncScrollMetrics);
+		if (scrollRaf) cancelAnimationFrame(scrollRaf);
+		window.removeEventListener("scroll", onScroll);
+		window.removeEventListener("resize", onResize);
 	});
 
-	// 6b. Subtle Pointer Tilt for Architectural Portrait Card
-	if (!prefersReducedMotion) {
+	// 6b. Subtle Pointer Tilt for Architectural Cards (desktop pointer only)
+	if (!prefersReducedMotion && !isCoarsePointer) {
 		document.querySelectorAll<HTMLElement>("[data-tilt-card]").forEach((card) => {
 			const onMove = (e: PointerEvent) => {
 				const r = card.getBoundingClientRect();
