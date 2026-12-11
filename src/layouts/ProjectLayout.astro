@@ -3,8 +3,8 @@ const { title, description, image } = Astro.props;
 const ogImage = image
     ? image.startsWith("http")
         ? image
-        : `https://puneeth.netlify.app${image}`
-    : "https://puneeth.netlify.app/showcase/puneeth.jpg";
+        : `https://puneeth-portfolio-blush.vercel.app${image}`
+    : "https://puneeth-portfolio-blush.vercel.app/showcase/puneeth.jpg";
 import { ClientRouter } from "astro:transitions";
 import { SEO } from "astro-seo";
 import { MobileHeader, ProjectsHeader } from "../components/UI";

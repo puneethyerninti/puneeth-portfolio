@@ -1,36 +1,36 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 	<url>
-		<loc>https://puneeth.netlify.app/</loc>
+		<loc>https://puneeth-portfolio-blush.vercel.app/</loc>
 		<lastmod>2026-12-08T00:00:00+00:00</lastmod>
 		<priority>1.00</priority>
 	</url>
 	<url>
-		<loc>https://puneeth.netlify.app/projects/objekta-3d-design-studio/</loc>
+		<loc>https://puneeth-portfolio-blush.vercel.app/projects/objekta-3d-design-studio/</loc>
 		<lastmod>2026-12-08T00:00:00+00:00</lastmod>
 		<priority>0.85</priority>
 	</url>
 	<url>
-		<loc>https://puneeth.netlify.app/projects/lamborghini-configurator/</loc>
+		<loc>https://puneeth-portfolio-blush.vercel.app/projects/lamborghini-configurator/</loc>
 		<lastmod>2026-12-08T00:00:00+00:00</lastmod>
 		<priority>0.85</priority>
 	</url>
 	<url>
-		<loc>https://puneeth.netlify.app/projects/apex-super-app/</loc>
+		<loc>https://puneeth-portfolio-blush.vercel.app/projects/apex-super-app/</loc>
 		<lastmod>2026-12-08T00:00:00+00:00</lastmod>
 		<priority>0.85</priority>
 	</url>
 	<url>
-		<loc>https://puneeth.netlify.app/projects/docuchat-ai-document-research/</loc>
+		<loc>https://puneeth-portfolio-blush.vercel.app/projects/docuchat-ai-document-research/</loc>
 		<lastmod>2026-12-08T00:00:00+00:00</lastmod>
 		<priority>0.85</priority>
 	</url>
 	<url>
-		<loc>https://puneeth.netlify.app/projects/ai-powered-pull-request-review-system/</loc>
+		<loc>https://puneeth-portfolio-blush.vercel.app/projects/ai-powered-pull-request-review-system/</loc>
 		<lastmod>2026-12-08T00:00:00+00:00</lastmod>
 		<priority>0.85</priority>
 	</url>
 	<url>
-		<loc>https://puneeth.netlify.app/projects/astranova-linux-game-launcher/</loc>
+		<loc>https://puneeth-portfolio-blush.vercel.app/projects/astranova-linux-game-launcher/</loc>
 		<lastmod>2026-12-08T00:00:00+00:00</lastmod>
 		<priority>0.85</priority>
 	</url>

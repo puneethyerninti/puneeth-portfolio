@@ -10,6 +10,6 @@ export const badgeBackSvg = `data:image/svg+xml,${encodeURIComponent(
 		<text x="320" y="584" text-anchor="middle" fill="#71717a" font-family="sans-serif" font-size="18">Software Engineer</text>
 		<line x1="180" y1="760" x2="460" y2="760" stroke="#1f1f24" stroke-width="1.5"/>
 		<text x="320" y="802" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="17">puneethyerninti@gmail.com</text>
-		<text x="320" y="832" text-anchor="middle" fill="#60a5fa" font-family="sans-serif" font-size="16">puneeth.netlify.app</text>
+		<text x="320" y="832" text-anchor="middle" fill="#60a5fa" font-family="sans-serif" font-size="16">puneeth-portfolio-blush.vercel.app</text>
 	</svg>`,
 )}`;

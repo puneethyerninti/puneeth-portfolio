@@ -2,11 +2,11 @@
   "name": "portfolio",
   "type": "module",
   "version": "1.5.0",
-  "homepage": "https://puneeth.netlify.app/",
+  "homepage": "https://puneeth-portfolio-blush.vercel.app/",
   "author": {
     "name": "Puneeth Yerninti",
     "email": "puneethyerninti@gmail.com",
-    "url": "https://puneeth.netlify.app/"
+    "url": "https://puneeth-portfolio-blush.vercel.app/"
   },
   "scripts": {
     "dev": "astro dev --host",

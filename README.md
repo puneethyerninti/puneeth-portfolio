@@ -10,7 +10,7 @@ Welcome to Yerninti Puneeth's portfolio website, your gateway to the dynamic wor
 ![Portfolio Preview](public/Mockup_Preview.png)
 
 ### Live Demo
-Explore the live demo of the portfolio: [https://puneeth.netlify.app](https://puneeth.netlify.app).
+Explore the live demo of the portfolio: [https://puneeth-portfolio-blush.vercel.app](https://puneeth-portfolio-blush.vercel.app).
 
 <br/>
 
