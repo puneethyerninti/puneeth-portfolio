@@ -700,8 +700,8 @@ const stepSimulation = (sim, dt, physics, time, maxStep = MAX_STEP) => {
 };
 
 const Lanyard = ({
-  frontImage,
-  backImage,
+  frontImage = '',
+  backImage = '',
   imageFit = 'cover',
   cardColor = '#ffffff',
   orientation = 'portrait',
@@ -710,7 +710,7 @@ const Lanyard = ({
   size = 0.6,
   anchor = 'center',
   strapLength = 0.5,
-  strapImage,
+  strapImage = '',
   strapColor = '#111111',
   strapWidth = 0.65,
   metal = 'silver',
